@@ -2470,6 +2470,8 @@ label.btn.pk{display:inline-block}
      &impression=seri       seri (sérigraphie), couleur (pleine couleur), sans (sans impression)
      &couleurs=2            nombre de couleurs en sérigraphie
      &langue=en             fr (par défaut) ou en
+     &verres=800            nombre de verres et date déjà choisis sur la fiche : repris dans la fenêtre « Ajouter au panier »
+     &date=2027-02-22
      &origine=https://www.ecocup-quebec.ca   adresse de la page qui ouvre le studio (cadre ou nouvelle fenêtre) : c'est à elle,
                             et à elle seule, que le studio renvoie le verre du visiteur. Elle doit figurer dans ORIGINES.
 
@@ -2575,7 +2577,9 @@ var SITE = (function () {
     model: VERRES[norm(q.verre)] || null,
     process: IMPRESSIONS[norm(q.impression)] || null,
     inks: n >= 1 && n <= 4 ? n : null,
-    lang: q.langue === 'en' ? 'en' : q.langue === 'fr' ? 'fr' : null
+    lang: q.langue === 'en' ? 'en' : q.langue === 'fr' ? 'fr' : null,
+    verres: /^\d{1,5}$/.test(q.verres || '') ? +q.verres : 0,
+    date: /^\d{4}-\d{2}-\d{2}$/.test(q.date || '') ? q.date : ''
   };
   function fiche(model, proc, lang) { var f = FICHES[model + '|' + proc]; return f ? BOUTIQUE + (LANGUES[lang] || LANGUES.fr) + f : null; }
   function envoyer(msg) {
@@ -8590,7 +8594,8 @@ var App = (function () {
       if (live) { if (!S.procPicked || S.process !== d.process) setProcess(d.process); } else { S.process = d.process; S.procPicked = true; }
     }
     if (!live && printed() && !Catalog.zone(S.model, S.process)) { S.process = 'seri'; S.procPicked = false; }
-    if (d.inks && S.process === 'seri') S.inks = clamp(d.inks, 1, Catalog.model(S.model).seriMaxInks || 1);
+    if (d.verres && S.process === 'seri') S.inks = null;      /* nouvelle fiche : le nombre de couleurs est celui du visuel, la fiche se règle ensuite dessus */
+    else if (d.inks && S.process === 'seri') S.inks = clamp(d.inks, 1, Catalog.model(S.model).seriMaxInks || 1);
     if (!live && !PhotoView.drinks(S.model).some(function (x) { return x.id === S.drink; })) S.drink = 'none';
   }
   /* Entrée directe dans le studio : rien n'est transmis à Ecocup, il n'y a donc pas d'accord à demander. */
@@ -8688,7 +8693,7 @@ var App = (function () {
     if (min === 1 && e.quarter) q.push({ cups: e.box / 4, boxes: 1, part: 'quarter', t: nb(e.box / 4) + ' ' + U + ' · ' + __t(632) });
     if (min === 1 && e.half) q.push({ cups: e.box / 2, boxes: 1, part: 'half', t: nb(e.box / 2) + ' ' + U + ' · ' + __t(633) });
     for (var n = min; n === min || n * e.box <= max; n++) q.push({ cups: n * e.box, boxes: n, part: 'full', t: nb(n * e.box) + ' ' + U + ' · ' + n + __t(634) + (n > 1 ? 's' : '') });
-    return { e: e, mx: mx, q: q, inks: it.proc === 'seri' ? clamp(it.inks || 1, 1, mx) : 0 };
+    return { e: e, mx: mx, q: q, inks: it.proc === 'seri' ? clamp((SITE.depart.verres && !it.spec.on && SITE.depart.inks) || it.inks || 1, 1, mx) : 0 };
   }
   /* Les verres dont le visuel peut être transmis : imprimés, visuel chargé, et un champ « visuel » sur la fiche pour porter le lien. */
   function cartSendable(it, r) { return !!SITE.depot && !r.off && it.proc !== 'none' && !!it.spec.on && !!r.e.v1; }
@@ -8709,9 +8714,9 @@ var App = (function () {
         return '<div class="scrow' + (r.off ? ' off' : '') + '"><img alt="" draggable="false" src="' + (it.cut || it.url) + '"><div class="scwho"><b>' + esc(cupName(it.spec.model)) + '</b><span>' + esc(p.name) + (it.art ? ' · ' + esc(it.art) : '') + '</span>' +
           (r.off ? '<small>' + r.off + ' ' + L('Écrivez-nous à ', 'Write to us at ') + SITE.courriel + L(' ou appelez le ', ' or call ') + Catalog.SHOP.tel + '.</small>' : '') + '</div>' +
           (r.off ? '' : '<div class="scsel">' + (inks ? '<label><span>' + L('Couleurs d’impression', 'Print colours') + '</span><select data-sc="inks" data-i="' + i + '"' + (r.mx < 2 ? ' disabled' : '') + '>' + inks + '</select></label>' : '') +
-            '<label><span>' + L('Nombre de verres', 'Number of cups') + '</span><select data-sc="qty" data-i="' + i + '">' + r.q.map(function (o, j) { return '<option value="' + j + '">' + o.t + '</option>'; }).join('') + '</select></label></div>') + '</div>';
+            '<label><span>' + L('Nombre de verres', 'Number of cups') + '</span><select data-sc="qty" data-i="' + i + '">' + r.q.map(function (o, j) { return '<option value="' + j + '"' + (o.cups === SITE.depart.verres ? ' selected' : '') + '>' + o.t + '</option>'; }).join('') + '</select></label></div>') + '</div>';
       }).join('') + '</div>' +
-      (any ? (needDate ? '<label class="scdate"><span>' + L('Date de livraison souhaitée', 'Requested delivery date') + '</span><input type="date" id="scdate" min="' + isoDay(new Date()) + '"></label><p class="msg warn" id="scwarn" hidden></p>' : '') +
+      (any ? (needDate ? '<label class="scdate"><span>' + L('Date de livraison souhaitée', 'Requested delivery date') + '</span><input type="date" id="scdate" min="' + isoDay(new Date()) + '" value="' + SITE.depart.date + '"></label><p class="msg warn" id="scwarn" hidden></p>' : '') +
         (send ? '<label class="scok"><input type="checkbox" id="scok"><span>' + L('J’accepte que mon visuel et mon épreuve soient transmis à Ecocup Canada pour préparer cette commande. Ils sont conservés ', 'I agree that my artwork and proof are sent to Ecocup Canada to prepare this order. They are kept ') +
           (needDate ? L('jusqu’à un mois après la date de livraison', 'until one month after the delivery date') : L('pendant un mois', 'for one month')) + L(', puis supprimés.', ', then deleted.') + '</span></label>' : '') +
         '<p class="scnote">' + L('Au-delà de ', 'Above ') + nb(SITE.panierMax) + L(' verres, contactez-nous.', ' cups, contact us.') +
@@ -8720,7 +8725,7 @@ var App = (function () {
       '<p class="msg" id="scbusy" role="status" hidden></p><p class="msg bad" id="scerr" role="alert" hidden></p>' +
       '<div class="scfoot">' + (send ? '<button type="button" class="lnk" data-site="cartskip" id="scskip" hidden>' + L('Continuer sans transmettre mon visuel', 'Continue without sending my artwork') + '</button>' : '') +
       '<button type="button" class="btn ghost" data-site="cartx">' + L('Annuler', 'Cancel') + '</button>' + (any ? '<button type="button" class="btn amber" data-site="cartgo">' + L('Ajouter au panier ›', 'Add to cart ›') + '</button>' : '') + '</div></div>';
-    var f = el.querySelector('select:not([disabled]), input, button'); if (f) f.focus();
+    var f = el.querySelector('select:not([disabled]), input, button'); if (f) f.focus(); cartDate();
   }
   function cartClose() { if (R.cart && R.cart.busy) return; var el = $('#sitecart'); if (el) { el.hidden = true; el.innerHTML = ''; } R.cart = null; }
   /* La date demandée, comparée au délai habituel de chaque impression du panier : un avertissement, jamais un blocage. */
