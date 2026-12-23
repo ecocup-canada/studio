@@ -8741,7 +8741,7 @@ var App = (function () {
   function cartDate() {
     var w = $('#scwarn'), i = $('#scdate'); if (!w || !i || !R.cart) return; var d = parseDay(i.value), late = [];
     if (d && daysTo(d) >= 0) R.cart.items.forEach(function (it, k) { var p = Catalog.PROCESSES[it.proc]; if (!R.cart.rows[k].off && leadStatus(daysTo(d), it.proc) === 'short' && late.indexOf(p.name + ' : ' + p.delay) < 0) late.push(p.name + ' : ' + p.delay); });
-    w.hidden = !late.length; if (late.length) w.textContent = L('Délai habituel — ', 'Usual lead time — ') + late.join(' ; ') + L('. Pour une date plus proche, contactez Ecocup au ', '. For an earlier date, contact Ecocup at ') + Catalog.SHOP.tel + '.';
+    w.hidden = !late.length; if (late.length) w.textContent = L('Délai habituel — ', 'Usual lead time — ') + late.join(' ; ') + L('. Vous pouvez commander pour cette date, mais des frais rush s’ajouteront. Nous vous en confirmerons le montant avant l’impression.', '. You can order for this date, but rush fees will be added. We will confirm the amount before printing.');
   }
   function cartBusy(on, t) {
     var C = R.cart, b = $('#scbusy'); if (!C) return; C.busy = !!on; if (b) { b.hidden = !on; b.textContent = on ? t : ''; }
@@ -8904,6 +8904,8 @@ var App = (function () {
       else if (a === 'cartskip') cartGo(true);
       else if (a === 'cartx') cartClose();
     });
+    /* « input » : une date tapée au clavier n'envoie « change » qu'en quittant le champ ; l'avertissement décalait alors le bouton sous le clic. */
+    document.addEventListener('input', function (e) { if (e.target && e.target.id === 'scdate') cartDate(); });
     document.addEventListener('change', function (e) { var t = e.target; if (!t) return; if (t.id === 'scdate') cartDate(); if (t.dataset && t.dataset.sc === 'inks') cartInks(); if (t.id === 'scdate' || (t.dataset && t.dataset.sc)) cartChanged(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && R.cart) { e.stopPropagation(); cartClose(); } }, true);
     document.addEventListener('pointerdown', function (e) { if (R.cart && e.target && e.target.id === 'sitecart') cartClose(); });
