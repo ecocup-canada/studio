@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Visuel transmis — Studio 3D Ecocup</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;background:#f1f4f3;color:#1c3c48}
+  main{max-width:520px;margin:14vh auto 0;padding:28px 24px;background:#fff;border-radius:18px}
+  h1{font-size:20px;margin:0 0 10px}
+  p{margin:0 0 8px}
+  small{color:#5b6f76}
+</style>
+</head>
+<body>
+<main>
+  <h1>Studio 3D Ecocup</h1>
+  <p id="m">Ouverture du visuel transmis…</p>
+  <p><small id="s"></small></p>
+</main>
+<script>
+/* Lien court inscrit dans le panier de la boutique : …/v/#<jeton du dépôt>. Cette page renvoie au dépôt des visuels d'Ecocup,
+   qui fait télécharger l'archive (visuels, épreuves, résumé). Le jeton reste après le « # » : il n'est pas envoyé à l'hébergeur de cette page. */
+(function () {
+  var t = (window.location.hash || '').slice(1), m = document.getElementById('m'), s = document.getElementById('s');
+  if (/^[A-Za-z0-9_-]{22}$/.test(t)) {
+    m.textContent = 'Le téléchargement de l’archive commence (visuels, épreuves et résumé de la commande).';
+    s.textContent = 'Si rien ne se passe, le dépôt a peut-être expiré : les fichiers sont supprimés un mois après la date de livraison.';
+    window.location.replace('https://xanewxzcwtdqoiwxsqok.supabase.co/functions/v1/studio-depot/d/' + t);
+  } else {
+    m.textContent = 'Ce lien est incomplet.';
+    s.textContent = 'Copiez-le en entier depuis la commande, jusqu’au dernier caractère.';
+  }
+})();
+</script>
+</body>
+</html>

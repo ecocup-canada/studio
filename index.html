@@ -2497,22 +2497,23 @@ var SITE = (function () {
   var LANGUES = { fr: '/fc/', en: '/us/' };
   var COURRIEL = 'admin@ecocup-quebec.ca';
   var ORIGINES = ['https://www.ecocup-quebec.ca', 'https://ecocup-quebec.ca', 'https://www.ecocup.ca', 'https://ecocup.ca'];
-  /* Fiches relevées sur ecocup-quebec.ca le 22 décembre 2026. Verre | impression. Sans entrée : pas encore de fiche (contact). */
-  var FICHES = {
-    'ECO12|seri': 'eco12-4oz.html', 'ECO12|iml': 'eco12-4oz-iml-300-boite.html', 'ECO12|none': 'eco12-4oz-300-boite-copy.html',
-    'ECO18|seri': 'eco18-5oz.html', 'ECO18|iml': 'eco18-6oz-iml-300-boite.html', 'ECO18|none': 'eco18-6oz-300-boite-copy.html',
-    'ECO30|seri': 'eco30-10oz.html', 'ECO30|iml': 'eco30-10oz-iml-500-boite.html', 'ECO30|none': 'eco30-10oz-500-boite-copy.html',
-    'ECO40|seri': 'eco40-12oz.html', 'ECO40|iml': 'eco40-12oz-iml.html', 'ECO40|none': 'eco40-12oz-400-boite-copy.html',
-    'ECO50|seri': 'eco50-16oz.html', 'ECO50|iml': 'eco50-16oz-iml.html', 'ECO50|none': 'eco50-16oz-200-boite-copy.html',
-    'ECO60|seri': 'eco60-20oz.html', 'ECO60|iml': 'eco60-20oz-iml.html', 'ECO60|none': 'eco60-20oz-300-boite-copy.html',
-    'VAV5|seri': 'ecovin-couleur-blanc-15cl-5oz-50-boite.html', 'VAV5|none': 'ecovin-couleur-blanc-15cl-5oz-50-boite.html',      /* Eco VAV 16 translucide */
-    'VAV85|seri': 'ecovin-translucide-25cl-85oz-50-boite.html', 'VAV85|none': 'ecovin-translucide-25cl-85oz-50-boite.html',      /* Eco VAV 25 */
-    'CHAMP4|seri': 'ecovin-15cl-5oz-50-boite.html', 'CHAMP4|none': 'ecovin-15cl-5oz-50-boite.html',                              /* Eco Flûte */
-    'HC20|none': 'hotcup-vierge-6-oz-50-boite.html', 'HC30|none': 'hotcup-vierge-10-oz-50-boite.html',
-    'HC40|seri': 'hotcups-135-oz-50-boite.html', 'HC40|none': 'hotcups-135-oz-50-boite.html'
+  /* Fiches relevées sur ecocup-quebec.ca le 23 décembre 2026 (n° de produit). Verre | impression. Sans entrée : pas encore de fiche (contact). */
+  var FICHES = {      /* adresses « go/product/<n° du produit> » : la boutique renvoie vers la fiche dans la langue demandée (les adresses des fiches diffèrent en anglais) */
+    'ECO12|seri': 'go/product/5033614', 'ECO12|iml': 'go/product/52112433', 'ECO12|none': 'go/product/41964497',
+    'ECO18|seri': 'go/product/5847091', 'ECO18|iml': 'go/product/52038841', 'ECO18|none': 'go/product/41964981',
+    'ECO30|seri': 'go/product/5874743', 'ECO30|iml': 'go/product/32878619', 'ECO30|none': 'go/product/41949679',
+    'ECO40|seri': 'go/product/5875073', 'ECO40|iml': 'go/product/9071126', 'ECO40|none': 'go/product/41952695',
+    'ECO50|seri': 'go/product/5875579', 'ECO50|iml': 'go/product/9071108', 'ECO50|none': 'go/product/41953455',
+    'ECO60|seri': 'go/product/5876191', 'ECO60|iml': 'go/product/9071091', 'ECO60|none': 'go/product/41953969',
+    'VAV5|seri': 'go/product/25760983', 'VAV5|none': 'go/product/25760983',        /* Eco VAV 16 translucide */
+    'VAV85|seri': 'go/product/49170045', 'VAV85|none': 'go/product/49170045',      /* Eco VAV 25 */
+    'CHAMP4|seri': 'go/product/25756745', 'CHAMP4|none': 'go/product/25756745',    /* Eco Flûte */
+    'HC20|none': 'go/product/54337287', 'HC30|none': 'go/product/54689827',
+    'HC40|seri': 'go/product/53490359', 'HC40|none': 'go/product/53490359'
   };
-  /* Panier de la boutique (Lightspeed) : variantes relevées sur ecocup-quebec.ca le 16 novembre 2026 ; revérifiées le 22 décembre 2026 pour
-     Eco12 (sérigraphie, vierge), Eco30 vierge, Eco40 (sérigraphie, vierge), Eco VAV 16, Eco VAV 25, Eco Flûte et les HotCup.
+  /* Panier de la boutique (Lightspeed) : variantes relevées sur ecocup-quebec.ca le 16 novembre 2026, toutes revérifiées le 23 décembre 2026
+     sur les 24 fiches (variantes, champs « visuel » et « date ») : identiques. Seul écart : les trois fiches HotCup ont en plus des couvercles
+     « Marron » et « Noir » (deux variantes de chaque), non reliés ici : le studio les signale comme non vendus en ligne.
      box : verres par boîte ; min : boîtes au minimum ; full, half, quarter : variante de la boîte, de la demi-boîte, du quart de boîte, selon
      le nombre de couleurs (rang dans la liste) ; lids : variante selon le couvercle ('' : sans) ; v1 : champ « visuel » ; date : champ
      « date de livraison » (obligatoire sur la boutique quand il existe). À mettre à jour quand la boutique change. */
@@ -2551,6 +2552,9 @@ var SITE = (function () {
   var DEPOT = 'https://xanewxzcwtdqoiwxsqok.supabase.co/functions/v1/studio-depot';
   var DEPOT_ENVOI = 'https://xanewxzcwtdqoiwxsqok.supabase.co/storage/v1/';
   var DEPOT_MAX = 30 * 1024 * 1024;      /* taille maximale de l'archive, la même que côté dépôt */
+  /* Lien inscrit dans le panier : une adresse courte du studio (page « v/ »), qui renvoie au dépôt. La page du panier de la boutique
+     n'affiche que 96 caractères du champ « visuel » ; avec cette adresse, la référence et le lien tiennent en entier. Vide ('') : lien long du dépôt. */
+  var LIEN_COURT = 'https://studio.ecocup.ca/v/#';
   var PANIER_MAX = 5000;      /* au-delà, « nous contacter » (décision du 18 décembre 2026) */
   var VERRES = { eco12: 'ECO12', eco18: 'ECO18', eco30: 'ECO30', eco40: 'ECO40', eco50: 'ECO50', eco60: 'ECO60',
     vav16: 'VAV5', vav5: 'VAV5', ecovav16: 'VAV5', vav25: 'VAV85', vav85: 'VAV85', ecovav25: 'VAV85', flute: 'CHAMP4', ecoflute: 'CHAMP4', champ4: 'CHAMP4', champ12: 'CHAMP4',
@@ -2579,7 +2583,7 @@ var SITE = (function () {
     try { hote.postMessage(msg, origine); return true; } catch (e) { return false; }
   }
   function chemin(lang) { return BOUTIQUE + (LANGUES[lang] || LANGUES.fr); }
-  return { panier: PANIER, panierMax: PANIER_MAX, chemin: chemin, boutique: BOUTIQUE, nom: NOM, courriel: COURRIEL, depot: DEPOT, depotEnvoi: DEPOT_ENVOI, depotMax: DEPOT_MAX, depart: depart, fiche: fiche, envoyer: envoyer, get hote() { return !!hote; }, origine: origine };
+  return { panier: PANIER, panierMax: PANIER_MAX, chemin: chemin, boutique: BOUTIQUE, nom: NOM, courriel: COURRIEL, depot: DEPOT, depotEnvoi: DEPOT_ENVOI, depotMax: DEPOT_MAX, lienCourt: LIEN_COURT, depart: depart, fiche: fiche, envoyer: envoyer, get hote() { return !!hote; }, origine: origine };
 })();
 /* ============================================================================
    LANGUE — français (par défaut) ou anglais.
@@ -8843,7 +8847,7 @@ var App = (function () {
       if (!ok || !ok.checked) return bad(L('Cochez la case pour nous transmettre votre visuel, ou choisissez « Continuer sans transmettre mon visuel ».', 'Tick the box to send us your artwork, or choose “Continue without sending my artwork”.'), ok, true);
       cartBusy(true, L('Envoi de votre visuel à Ecocup… Gardez cette page ouverte.', 'Sending your artwork to Ecocup… Keep this page open.'));
       depotBuild(sel, iso).then(function (z) { return depotSend(z, iso); }).then(function (lien) {
-        if (R.cart !== C) return; cartBusy(false); C.lien = lien; cartGo();
+        if (R.cart !== C) return; cartBusy(false); var tk = lien.slice((SITE.depot + '/d/').length); C.lien = SITE.lienCourt && /^[A-Za-z0-9_-]{22}$/.test(tk) ? SITE.lienCourt + tk : lien; cartGo();
       }, function (e) {
         if (R.cart !== C) return; cartBusy(false); var m = e && e.message;
         bad(m === 'taille' ? L('Vos fichiers dépassent 30 Mo : ils ne peuvent pas être transmis d’ici. Continuez sans les transmettre, puis envoyez-les à ', 'Your files exceed 30 MB: they cannot be sent from here. Continue without sending them, then email them to ') + SITE.courriel + L(' avec la référence ', ' with the reference ') + ref() + '.'
